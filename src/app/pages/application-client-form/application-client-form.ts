@@ -8,7 +8,7 @@ import { ErrorResponse } from '../../constants/response.model';
 import { toErrorResponse, isSuccessResponse } from '../../constants/schema';
 import { ApplicationClientService } from '../../services/application-client/application-client-service';
 import { ApplicationService } from '../../services/application/application-service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { PageLoader } from '../../shared/page-loader';
 import { PageHeader } from '../../shared/page-header';
 import { LoadingButton } from '../../shared/loading-button';
@@ -18,9 +18,40 @@ interface ApplicationOption {
   name: string;
 }
 
+/** Form state. The allowlist is edited as text (one entry per line or comma-separated). */
+interface ClientFormModel {
+  clientId: string;
+  applicationId: string;
+  description: string;
+  ipAllowlist: string;
+}
+
+/** Shape of `data` in the 201 response. */
+interface CreatedClient {
+  applicationId: string;
+  clientId: string;
+  name: string;
+  key: string;
+}
+
+// Loose check for IPv4, IPv6 and CIDR entries (e.g. 10.0.0.1, 10.0.0.0/24, ::1, 2001:db8::/32).
+// The backend should still do the strict validation.
+const IP_ENTRY = /^(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F:]+:[0-9a-fA-F:.]*)(?:\/\d{1,3})?$/;
+
+function parseAllowlist(text: string): string[] {
+  return [
+    ...new Set(
+      text
+        .split(/[\s,;]+/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  ];
+}
+
 @Component({
   selector: 'app-application-client-form',
-  imports: [PageLoader, PageHeader, LoadingButton, FormField],
+  imports: [PageLoader, PageHeader, LoadingButton, FormField, RouterLink],
   templateUrl: './application-client-form.html',
   styleUrl: './application-client-form.css',
 })
@@ -33,16 +64,19 @@ export class ApplicationClientForm implements OnInit {
   protected readonly loading = signal(false);
   protected readonly loadingApplications = signal(false);
   protected readonly submitError = signal<string | null>(null);
+  protected readonly ipError = signal<string | null>(null);
   protected readonly applicationOptions = signal<ApplicationOption[]>([]);
 
-  /** Set only if the backend returns the plaintext secret once, right after creation. */
-  protected readonly createdSecret = signal<string | null>(null);
+  /** Returned once by the backend right after creation; it cannot be retrieved again. */
+  protected readonly created = signal<CreatedClient | null>(null);
+  protected readonly createdMessage = signal<string | null>(null);
   protected readonly copied = signal(false);
 
-  private readonly model = signal<CreateApplicationClientPayload>({
+  private readonly model = signal<ClientFormModel>({
     clientId: '',
     applicationId: '',
     description: '',
+    ipAllowlist: '',
   });
 
   protected readonly f = form(this.model, (p) => {
@@ -84,11 +118,21 @@ export class ApplicationClientForm implements OnInit {
     event.preventDefault();
 
     submit(this.f, async () => {
-      const { clientId, applicationId, description } = this.model();
+      const { clientId, applicationId, description, ipAllowlist } = this.model();
+
+      const ips = parseAllowlist(ipAllowlist);
+      const invalid = ips.filter((ip) => !IP_ENTRY.test(ip));
+      if (invalid.length > 0) {
+        this.ipError.set(`Invalid IP address: ${invalid.join(', ')}`);
+        return;
+      }
+      this.ipError.set(null);
+
       const payload: CreateApplicationClientPayload = {
         clientId: clientId.trim(),
         applicationId,
         description: description.trim(),
+        ipAllowlist: ips,
       };
 
       this.submitError.set(null);
@@ -108,10 +152,12 @@ export class ApplicationClientForm implements OnInit {
             );
             return;
           }
-          const secret = (response as any).data?.secret;
-          if (secret) {
-            // Shown once; the backend will only hold a hash of it.
-            this.createdSecret.set(secret);
+
+          const res = response as { message?: string; data?: CreatedClient };
+          if (res.data?.key) {
+            // Shown once; the backend cannot return it again.
+            this.createdMessage.set(res.message ?? null);
+            this.created.set(res.data);
           } else {
             this.router.navigate(['application-clients']);
           }
@@ -119,20 +165,21 @@ export class ApplicationClientForm implements OnInit {
     });
   }
 
-  protected async copySecret(): Promise<void> {
-    const secret = this.createdSecret();
-    if (!secret) return;
+  protected async copyKey(): Promise<void> {
+    const key = this.created()?.key;
+    if (!key) return;
     try {
-      await navigator.clipboard.writeText(secret);
+      await navigator.clipboard.writeText(key);
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 2000);
     } catch {
-      this.copied.set(false);
+      this.copied.set(false); // clipboard blocked (e.g. non-HTTPS page or denied permission)
     }
   }
 
   protected done(): void {
-    this.createdSecret.set(null);
+    this.created.set(null); // drop the key from memory
+    this.createdMessage.set(null);
     this.router.navigate(['application-clients']);
   }
 }

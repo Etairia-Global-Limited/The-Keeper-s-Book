@@ -9,6 +9,109 @@
   >
 </app-page-header>
 
+<!-- Rotated secret (shown once) -->
+@if (newKey(); as k) {
+  <section class="mb-4 rounded-2xl border border-[#E6E6F0] bg-white p-6 shadow-sm" role="status">
+    <h2 class="text-base font-extrabold text-[#0A0A3C]">Copy the new secret now</h2>
+    <p class="mt-1 text-sm text-[#3A3A5C]">{{ k.message }}</p>
+    <p class="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B6B85]">Client</p>
+    <p class="break-all font-mono text-sm text-[#14142B]">{{ k.clientId }}</p>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <code
+        class="min-h-11 flex-1 break-all rounded-[10px] border border-[#D9D9E8] bg-[#F6F6FA] px-3.5 py-3 text-sm text-[#14142B]"
+        >{{ k.key }}</code
+      >
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#D9D9E8] bg-white px-5 text-sm font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
+        [attr.aria-label]="'Copy new secret for ' + k.clientId"
+        (click)="copyNewKey()"
+      >
+        {{ keyCopied() ? 'Copied' : 'Copy' }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[#F28C1B] px-5 text-sm font-extrabold text-[#0A0A3C] transition hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(242,140,27,.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
+        (click)="dismissKey()"
+      >
+        I've saved it
+      </button>
+    </div>
+  </section>
+}
+
+<!-- Generated assertion key pair (shown once) -->
+@if (keyPair(); as kp) {
+  <section class="mb-4 rounded-2xl border border-[#E6E6F0] bg-white p-6 shadow-sm" role="status">
+    <h2 class="text-base font-extrabold text-[#0A0A3C]">Save the private key now</h2>
+    <p class="mt-1 text-sm text-[#3A3A5C]">
+      {{ kp.message }}. The private key was generated in your browser and was not sent to the
+      server. It can't be recovered once you close this panel.
+    </p>
+    <p class="mt-2 text-xs font-bold uppercase tracking-wide text-[#6B6B85]">Client</p>
+    <p class="break-all font-mono text-sm text-[#14142B]">{{ kp.clientId }}</p>
+
+    <p class="mt-4 text-xs font-bold uppercase tracking-wide text-[#6B6B85]">
+      Private key (client-assertion-private.pem)
+    </p>
+    <pre
+      class="mt-1 max-h-48 overflow-auto rounded-[10px] border border-[#D9D9E8] bg-[#F6F6FA] px-3.5 py-3 font-mono text-xs text-[#14142B]"
+      >{{ kp.privateKeyPem }}</pre
+    >
+    <div class="mt-2 flex flex-wrap gap-3">
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#D9D9E8] bg-white px-5 text-sm font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
+        (click)="copyPair('pem')"
+      >
+        {{ pairCopied() === 'pem' ? 'Copied' : 'Copy private key' }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#D9D9E8] bg-white px-5 text-sm font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
+        (click)="downloadPem()"
+      >
+        Download .pem
+      </button>
+    </div>
+
+    <p class="mt-4 text-xs font-bold uppercase tracking-wide text-[#6B6B85]">
+      Public key sent to the API
+    </p>
+    <pre
+      class="mt-1 max-h-48 overflow-auto rounded-[10px] border border-[#D9D9E8] bg-[#F6F6FA] px-3.5 py-3 font-mono text-xs text-[#14142B]"
+      >{{ kp.payloadJson }}</pre
+    >
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#D9D9E8] bg-white px-5 text-sm font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
+        (click)="copyPair('jwk')"
+      >
+        {{ pairCopied() === 'jwk' ? 'Copied' : 'Copy JSON' }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[#F28C1B] px-5 text-sm font-extrabold text-[#0A0A3C] transition hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(242,140,27,.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
+        (click)="dismissKeyPair()"
+      >
+        I've saved it
+      </button>
+    </div>
+  </section>
+}
+
+@if (notice(); as n) {
+  <div
+    class="mb-4 flex items-center justify-between gap-3 rounded-[10px] px-4 py-3 text-sm font-semibold"
+    [class]="n.kind === 'success' ? 'bg-[#ECFDF3] text-[#067647]' : 'bg-[#FEF3F2] text-[#B42318]'"
+    [attr.role]="n.kind === 'error' ? 'alert' : 'status'"
+  >
+    <span>{{ n.text }}</span>
+    <button type="button" class="font-bold underline" (click)="dismissNotice()">Dismiss</button>
+  </div>
+}
+
 <section class="rounded-2xl border border-[#E6E6F0] bg-white p-6 shadow-sm">
   <div class="mb-4 flex flex-wrap gap-3">
     <input
@@ -31,48 +134,32 @@
 
   <div class="overflow-x-auto" [attr.aria-busy]="loading()">
     <table
-      class="w-full min-w-[720px] border-collapse transition-opacity"
+      class="w-full min-w-[960px] border-collapse transition-opacity"
       [class.opacity-50]="loading() && rows().length > 0"
       [class.pointer-events-none]="loading()"
     >
       <thead>
         <tr>
-          <th
-            scope="col"
-            class="whitespace-nowrap border-b border-[#E6E6F0] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#6B6B85]"
-          >
-            Client ID
-          </th>
-          <th
-            scope="col"
-            class="whitespace-nowrap border-b border-[#E6E6F0] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#6B6B85]"
-          >
-            Client Secret
-          </th>
-          <th
-            scope="col"
-            class="whitespace-nowrap border-b border-[#E6E6F0] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#6B6B85]"
-          >
-            Application
-          </th>
-          <th
-            scope="col"
-            class="whitespace-nowrap border-b border-[#E6E6F0] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#6B6B85]"
-          >
-            Description
-          </th>
-          <th
-            scope="col"
-            class="whitespace-nowrap border-b border-[#E6E6F0] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#6B6B85]"
-          >
-            Created
+          @for (
+            h of ['Client', 'Application', 'IP allowlist', 'Security', 'Created', 'Last used'];
+            track h
+          ) {
+            <th
+              scope="col"
+              class="whitespace-nowrap border-b border-[#E6E6F0] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#6B6B85]"
+            >
+              {{ h }}
+            </th>
+          }
+          <th scope="col" class="border-b border-[#E6E6F0] px-4 py-3">
+            <span class="sr-only">Actions</span>
           </th>
         </tr>
       </thead>
       <tbody>
         @if (error()) {
           <tr>
-            <td colspan="4" class="px-4 py-10 text-center text-sm text-[#B42318]">
+            <td colspan="7" class="px-4 py-10 text-center text-sm text-[#B42318]">
               {{ error() }}
               <button type="button" class="ml-2 font-bold underline" (click)="reload()">
                 Try again
@@ -81,13 +168,13 @@
           </tr>
         } @else if (loading() && rows().length === 0) {
           <tr>
-            <td colspan="4" class="px-4 py-10 text-center text-sm text-[#6B6B85]">
+            <td colspan="7" class="px-4 py-10 text-center text-sm text-[#6B6B85]">
               Loading application clients…
             </td>
           </tr>
         } @else if (rows().length === 0) {
           <tr>
-            <td colspan="4" class="px-4 py-10 text-center text-sm text-[#6B6B85]">
+            <td colspan="7" class="px-4 py-10 text-center text-sm text-[#6B6B85]">
               {{ isFiltered() ? 'No clients match your search.' : 'No application clients yet.' }}
               @if (isFiltered()) {
                 <button type="button" class="ml-2 font-bold underline" (click)="clearSearch()">
@@ -103,46 +190,98 @@
         } @else {
           @for (r of rows(); track r.id) {
             <tr class="hover:bg-[#FAFAFD]">
-              <td
-                class="whitespace-nowrap border-b border-[#EEEEF6] px-4 py-3.5 text-sm text-[#3A3A5C]"
-              >
+              <td class="border-b border-[#EEEEF6] px-4 py-3.5 text-sm text-[#3A3A5C]">
                 <span class="inline-flex items-center gap-2">
-                  <span aria-hidden="true" class="tracking-widest">••••••••••••</span>
+                  <code class="font-mono text-xs">{{ r.clientName }}</code>
+                  @if (r.isActive === false) {
+                    <span
+                      class="rounded-full bg-[#FEF3F2] px-2.5 py-0.5 text-xs font-bold text-[#B42318]"
+                      >Inactive</span
+                    >
+                  }
                   <button
                     type="button"
                     class="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#D9D9E8] bg-white px-3 text-xs font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
-                    [attr.aria-label]="'Copy Id for ' + r.clientId"
-                    (click)="copyClientId(r)"
+                    [attr.aria-label]="'Copy client ' + r.clientName"
+                    (click)="copyClientName(r)"
                   >
                     {{ copiedId() === r.id ? 'Copied' : 'Copy' }}
                   </button>
                 </span>
               </td>
+
               <td
                 class="whitespace-nowrap border-b border-[#EEEEF6] px-4 py-3.5 text-sm text-[#3A3A5C]"
               >
-                <span class="inline-flex items-center gap-2">
-                  <span aria-hidden="true" class="tracking-widest">••••••••••••</span>
-                  <button
-                    type="button"
-                    class="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#D9D9E8] bg-white px-3 text-xs font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
-                    [attr.aria-label]="'Copy secret for ' + r.clientId"
-                    (click)="copySecret(r)"
-                  >
-                    {{ copiedId() === r.id ? 'Copied' : 'Copy' }}
-                  </button>
-                </span>
+                {{ r.applicationName }}
               </td>
+
               <td class="border-b border-[#EEEEF6] px-4 py-3.5 text-sm text-[#3A3A5C]">
-                {{ r.application }}
+                @if (r.ipAllowlist.length === 0) {
+                  <span class="text-[#6B6B85]">Any IP</span>
+                } @else {
+                  <span class="flex flex-wrap gap-1.5">
+                    @for (ip of r.ipAllowlist; track ip) {
+                      <span class="rounded-md bg-[#F6F6FA] px-2 py-0.5 font-mono text-xs">{{
+                        ip
+                      }}</span>
+                    }
+                  </span>
+                }
               </td>
+
               <td class="border-b border-[#EEEEF6] px-4 py-3.5 text-sm text-[#3A3A5C]">
-                {{ r.description }}
+                @if (!r.strictHttpStatus && !r.requireAssertion && !r.trustForwardedContext) {
+                  <span class="text-[#6B6B85]">Default</span>
+                } @else {
+                  <span class="flex flex-wrap gap-1.5">
+                    @if (r.strictHttpStatus) {
+                      <span
+                        class="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-xs font-bold text-[#0A0A3C]"
+                        >Strict HTTP status</span
+                      >
+                    }
+                    @if (r.requireAssertion) {
+                      <span
+                        class="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-xs font-bold text-[#0A0A3C]"
+                        >Assertion required</span
+                      >
+                    }
+                    @if (r.trustForwardedContext) {
+                      <span
+                        class="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-xs font-bold text-[#0A0A3C]"
+                        >Trust forwarded context</span
+                      >
+                    }
+                  </span>
+                }
               </td>
+
               <td
                 class="whitespace-nowrap border-b border-[#EEEEF6] px-4 py-3.5 text-sm text-[#3A3A5C]"
               >
                 {{ r.created }}
+              </td>
+              <td
+                class="whitespace-nowrap border-b border-[#EEEEF6] px-4 py-3.5 text-sm text-[#3A3A5C]"
+              >
+                {{ r.lastUsed }}
+              </td>
+
+              <td class="border-b border-[#EEEEF6] px-4 py-3.5 text-right">
+                <button
+                  type="button"
+                  class="inline-flex min-h-11 items-center justify-center gap-1 rounded-[10px] border border-[#D9D9E8] bg-white px-3 text-xs font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="menu()?.row?.id === r.id"
+                  [attr.aria-label]="'Actions for ' + r.clientName"
+                  (click)="toggleMenu(r, $event)"
+                >
+                  Actions
+                  <svg aria-hidden="true" viewBox="0 0 20 20" class="size-4 fill-current">
+                    <path d="M5.5 7.5 10 12l4.5-4.5H5.5Z" />
+                  </svg>
+                </button>
               </td>
             </tr>
           }
@@ -184,3 +323,308 @@
     </span>
   </div>
 </section>
+
+<!-- Actions menu (fixed so the table's overflow can't clip it) -->
+@if (menu(); as m) {
+  <div
+    role="menu"
+    class="fixed z-40 w-48 overflow-hidden rounded-[10px] border border-[#E6E6F0] bg-white py-1 shadow-lg"
+    [style.top.px]="m.top"
+    [style.right.px]="m.right"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      type="button"
+      role="menuitem"
+      class="block min-h-11 w-full px-4 text-left text-sm font-semibold text-[#14142B] hover:bg-[#F6F6FA] focus-visible:bg-[#F6F6FA] focus-visible:outline-none"
+      (click)="openSummary(m.row)"
+    >
+      View summary
+    </button>
+    <button
+      type="button"
+      role="menuitem"
+      class="block min-h-11 w-full px-4 text-left text-sm font-semibold text-[#14142B] hover:bg-[#F6F6FA] focus-visible:bg-[#F6F6FA] focus-visible:outline-none"
+      (click)="openSettings(m.row)"
+    >
+      Change settings
+    </button>
+    <button
+      type="button"
+      role="menuitem"
+      class="block min-h-11 w-full px-4 text-left text-sm font-semibold text-[#14142B] hover:bg-[#F6F6FA] focus-visible:bg-[#F6F6FA] focus-visible:outline-none"
+      (click)="askConfirm('promote', m.row)"
+    >
+      Promote
+    </button>
+    <button
+      type="button"
+      role="menuitem"
+      class="block min-h-11 w-full px-4 text-left text-sm font-semibold text-[#14142B] hover:bg-[#F6F6FA] focus-visible:bg-[#F6F6FA] focus-visible:outline-none"
+      (click)="askConfirm('rotate', m.row)"
+    >
+      Rotate
+    </button>
+    <button
+      type="button"
+      role="menuitem"
+      class="block min-h-11 w-full px-4 text-left text-sm font-semibold text-[#14142B] hover:bg-[#F6F6FA] focus-visible:bg-[#F6F6FA] focus-visible:outline-none"
+      (click)="askConfirm('cancelRotation', m.row)"
+    >
+      Cancel rotation
+    </button>
+    <button
+      type="button"
+      role="menuitem"
+      class="block min-h-11 w-full px-4 text-left text-sm font-semibold text-[#14142B] hover:bg-[#F6F6FA] focus-visible:bg-[#F6F6FA] focus-visible:outline-none"
+      (click)="setPublicKey(m.row)"
+    >
+      Set public key
+    </button>
+  </div>
+}
+
+<!-- Confirm dialog: promote / rotate / cancel rotation -->
+@if (confirm(); as c) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A3C]/50 p-4"
+    (click)="closeConfirm()"
+  >
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="confirm-title" class="text-base font-extrabold text-[#0A0A3C]">
+        {{ actionText[c.type].title }}
+      </h2>
+      <p class="mt-1 break-all font-mono text-xs text-[#6B6B85]">{{ c.row.clientName }}</p>
+      <p class="mt-3 text-sm text-[#3A3A5C]">{{ actionText[c.type].body }}</p>
+
+      @if (confirmError()) {
+        <p role="alert" class="mt-3 text-sm font-semibold text-[#B42318]">{{ confirmError() }}</p>
+      }
+
+      <div class="mt-6 flex flex-wrap justify-end gap-3">
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#D9D9E8] bg-white px-5 text-sm font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C] disabled:opacity-50"
+          [disabled]="busy()"
+          (click)="closeConfirm()"
+        >
+          Back
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[#F28C1B] px-5 text-sm font-extrabold text-[#0A0A3C] transition hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(242,140,27,.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C] disabled:opacity-50"
+          [disabled]="busy()"
+          (click)="runAction()"
+        >
+          {{ busy() ? 'Working…' : actionText[c.type].button }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Settings dialog -->
+@if (settingsRow(); as row) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#0A0A3C]/50 p-4"
+    (click)="closeSettings()"
+  >
+    <form
+      novalidate
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+      class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+      (click)="$event.stopPropagation()"
+      (submit)="saveSettings($event)"
+    >
+      <h2 id="settings-title" class="text-base font-extrabold text-[#0A0A3C]">Change settings</h2>
+      <p class="mt-1 break-all font-mono text-xs text-[#6B6B85]">{{ row.clientName }}</p>
+
+      @if (settingsError()) {
+        <p role="alert" class="mt-3 text-sm font-semibold text-[#B42318]">{{ settingsError() }}</p>
+      }
+
+      <div class="mt-5 grid gap-5">
+        <label class="flex flex-col gap-1.5 text-[13px] font-semibold text-[#14142B]">
+          IP allowlist
+          <textarea
+            rows="3"
+            placeholder="One IP or CIDR per line, e.g. 203.0.113.10"
+            autocomplete="off"
+            spellcheck="false"
+            class="min-h-11 w-full rounded-[10px] border border-[#D9D9E8] bg-white px-3.5 py-3 font-mono text-sm text-[#14142B] placeholder:font-sans placeholder:text-[#9A9AB5] focus:border-[#F28C1B] focus:outline-none focus:ring-2 focus:ring-[#F28C1B]/30"
+            [formField]="s.ipAllowlist"
+          ></textarea>
+          <span class="text-xs font-normal text-[#6B6B85]">
+            Separate entries with new lines or commas. Leave empty to allow any IP.
+          </span>
+          @if (ipError()) {
+            <span class="text-xs font-medium text-[#B3261E]" role="alert">{{ ipError() }}</span>
+          }
+        </label>
+
+        <fieldset class="grid gap-3">
+          <legend class="sr-only">Options</legend>
+          <label class="flex min-h-11 items-center gap-3 text-sm font-semibold text-[#14142B]">
+            <input type="checkbox" class="size-5 accent-[#F28C1B]" [formField]="s.isActive" />
+            Active
+          </label>
+          <label class="flex min-h-11 items-center gap-3 text-sm font-semibold text-[#14142B]">
+            <input
+              type="checkbox"
+              class="size-5 accent-[#F28C1B]"
+              [formField]="s.strictHttpStatus"
+            />
+            Strict HTTP status
+          </label>
+          <label class="flex min-h-11 items-center gap-3 text-sm font-semibold text-[#14142B]">
+            <input
+              type="checkbox"
+              class="size-5 accent-[#F28C1B]"
+              [formField]="s.requireAssertion"
+            />
+            Require assertion
+          </label>
+          <label class="flex min-h-11 items-center gap-3 text-sm font-semibold text-[#14142B]">
+            <input
+              type="checkbox"
+              class="size-5 accent-[#F28C1B]"
+              [formField]="s.trustForwardedContext"
+            />
+            Trust forwarded context
+          </label>
+        </fieldset>
+      </div>
+
+      <div class="mt-8 flex flex-wrap justify-end gap-3 border-t border-[#EEEEF6] pt-6">
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#D9D9E8] bg-white px-5 text-sm font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C] disabled:opacity-50"
+          [disabled]="busy()"
+          (click)="closeSettings()"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[#F28C1B] px-5 text-sm font-extrabold text-[#0A0A3C] transition hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(242,140,27,.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C] disabled:opacity-50"
+          [disabled]="busy()"
+        >
+          {{ busy() ? 'Saving…' : 'Save changes' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- Summary dialog -->
+@if (summaryRow(); as row) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#0A0A3C]/50 p-4"
+    (click)="closeSummary()"
+  >
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="summary-title"
+      class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 id="summary-title" class="text-base font-extrabold text-[#0A0A3C]">Client summary</h2>
+      <p class="mt-1 break-all font-mono text-xs text-[#6B6B85]">{{ row.clientName }}</p>
+
+      @if (summaryLoading()) {
+        <p class="mt-6 text-sm text-[#6B6B85]" role="status">Loading summary…</p>
+      } @else if (summaryError()) {
+        <p role="alert" class="mt-6 text-sm font-semibold text-[#B42318]">
+          {{ summaryError() }}
+          <button type="button" class="ml-2 font-bold underline" (click)="loadSummary()">
+            Try again
+          </button>
+        </p>
+      } @else if (summaryView(); as v) {
+        <dl class="mt-5 divide-y divide-[#EEEEF6] text-sm">
+          <div class="flex items-center justify-between gap-4 py-2.5">
+            <dt class="font-semibold text-[#3A3A5C]">Status</dt>
+            <dd>
+              <span
+                class="rounded-full px-2.5 py-0.5 text-xs font-bold"
+                [class]="v.isActive ? 'bg-[#ECFDF3] text-[#067647]' : 'bg-[#FEF3F2] text-[#B42318]'"
+              >
+                {{ v.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </dd>
+          </div>
+
+          @for (f of v.flags; track f.label) {
+            <div class="flex items-center justify-between gap-4 py-2.5">
+              <dt class="font-semibold text-[#3A3A5C]">{{ f.label }}</dt>
+              <dd>
+                <span
+                  class="rounded-full px-2.5 py-0.5 text-xs font-bold"
+                  [class]="f.on ? 'bg-[#EEF2FF] text-[#0A0A3C]' : 'bg-[#F6F6FA] text-[#6B6B85]'"
+                >
+                  {{ f.text }}
+                </span>
+              </dd>
+            </div>
+          }
+
+          <div class="flex items-center justify-between gap-4 py-2.5">
+            <dt class="font-semibold text-[#3A3A5C]">Secret last rotated</dt>
+            <dd class="text-[#14142B]">{{ v.secretRotatedAt }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-2.5">
+            <dt class="font-semibold text-[#3A3A5C]">Last used</dt>
+            <dd class="text-[#14142B]">{{ v.lastUsedAt }}</dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 py-2.5">
+            <dt class="font-semibold text-[#3A3A5C]">IP allowlist</dt>
+            <dd class="flex flex-wrap justify-end gap-1.5">
+              @if (v.ipAllowlist.length === 0) {
+                <span class="text-[#6B6B85]">Any IP</span>
+              } @else {
+                @for (ip of v.ipAllowlist; track ip) {
+                  <span class="rounded-md bg-[#F6F6FA] px-2 py-0.5 font-mono text-xs">{{
+                    ip
+                  }}</span>
+                }
+              }
+            </dd>
+          </div>
+          <div class="flex items-start justify-between gap-4 py-2.5">
+            <dt class="font-semibold text-[#3A3A5C]">Application ID</dt>
+            <dd class="break-all text-right font-mono text-xs text-[#14142B]">
+              {{ summary()?.applicationId }}
+            </dd>
+          </div>
+        </dl>
+      }
+
+      <div class="mt-6 flex flex-wrap justify-end gap-3 border-t border-[#EEEEF6] pt-6">
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center justify-center rounded-[10px] border border-[#D9D9E8] bg-white px-5 text-sm font-bold text-[#0A0A3C] transition hover:bg-[#F6F6FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C] disabled:opacity-50"
+          [disabled]="summaryLoading()"
+          (click)="loadSummary()"
+        >
+          Refresh
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[#F28C1B] px-5 text-sm font-extrabold text-[#0A0A3C] transition hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(242,140,27,.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A3C]"
+          (click)="closeSummary()"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+}

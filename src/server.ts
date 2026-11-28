@@ -14,6 +14,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import https from 'node:https';
 import { extname, join, resolve } from 'node:path';
 import { decrypt, encrypt } from './app/constants/utility';
+import { createPublicKey, KeyObject } from 'node:crypto';
 
 // ───────────────────────────── Config ─────────────────────────────
 
@@ -126,14 +127,26 @@ type TokenResult =
   | { status: 'missing' }
   | { status: 'invalid' };
 
+let pubKey: KeyObject | undefined;
+
+function getPublicKey(): KeyObject {
+  if (!pubKey) {
+    const jwk = JSON.parse(process.env['JWT_SECRET']!);
+    pubKey = createPublicKey({ key: jwk, format: 'jwk' });
+  }
+  return pubKey;
+}
+
 const verifyToken = (token?: string): TokenResult => {
   if (!token) return { status: 'missing' };
   try {
-    const payload = jwt.verify(token, process.env['JWT_SECRET']!, {
-      algorithms: ['HS256'],
+    const payload = jwt.verify(token, getPublicKey(), {
+      algorithms: ['ES256'],
     }) as JwtPayload;
+    console.log('Payload: ', payload);
     return { status: 'valid', payload };
   } catch (err) {
+    console.log('Error: ', err);
     return err instanceof jwt.TokenExpiredError ? { status: 'expired' } : { status: 'invalid' };
   }
 };
@@ -188,6 +201,7 @@ type Session =
  */
 const ensureSession = async (req: Request, res: Response): Promise<Session> => {
   const current = verifyToken(readToken(req));
+  console.log('Current: ', current);
   if (current.status === 'valid') return { ok: true, payload: current.payload };
 
   const deny = (status: 401 | 503, message: string): Session => {

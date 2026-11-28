@@ -129,6 +129,47 @@ export interface DashboardData {
 
 export interface CreateApplicationClientPayload {
   clientId: string;
-  description: string;
   applicationId: string;
+  description: string;
+  ipAllowlist: string[];
+}
+
+export interface UpdateClientSettingsPayload {
+  ipAllowlist: string[];
+  trustForwardedContext: boolean;
+  strictHttpStatus: boolean;
+  requireAssertion: boolean;
+  isActive: boolean;
+}
+
+/** Promote, rotate and cancel-rotation send only the clientId. */
+export interface ClientIdPayload {
+  clientId: string;
+}
+
+export interface PublicJwk {
+  kty: 'EC';
+  crv: 'P-256';
+  x: string;
+  y: string;
+}
+
+export interface SetPublicKeyPayload {
+  jwk: PublicJwk;
+}
+
+export interface ClientSummary {
+  clientId: string;
+  applicationId: string;
+  isActive: boolean;
+  hasLegacySecret: boolean;
+  hasV2Secret: boolean;
+  rotationInProgress: boolean;
+  secretRotatedAt: string | null;
+  ipAllowlist: string[];
+  hasPublicKey: boolean;
+  requireAssertion: boolean;
+  trustForwardedContext: boolean;
+  strictHttpStatus: boolean;
+  lastUsedAt: string | null;
 }
