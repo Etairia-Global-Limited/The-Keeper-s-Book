@@ -95,7 +95,7 @@ ng generate --help
 
 ## A final word
 
-The-Keeper-s-Book is not just a portal; it is a steady hand on the tiller. It helps teams stay on the straight and narrow, keep their records clean, and operate with order that feels less like chaos and more like peace. If the heart of your operation is people, trust, and good stewardship, this app is built to help you keep the ship steady — no fuss, no confusion, just a beautifully kept book.
+The-Keeper-s-Book is not just a portal; it is a steady hand on the tiller. It helps teams stay on the straight and narrow, keep their records clean, and operate with order that feels less like chaos and more like peace. If the heart of your operation is people, trust, and good stewardship, this app is built to help you keep the ship steady — no fuss, no confusion, just a beautifully and impressively kept book.
 
 Amen to that.
 
