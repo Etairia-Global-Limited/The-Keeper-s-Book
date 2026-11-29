@@ -22,9 +22,7 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const BASE_URL = process.env['BASE_URL'];
 const CLIENT_NAME = process.env['CLIENT_ID'] ?? '';
-const GATEWAY_SECRET =
-  process.env['GATEWAY_SECRET'] ??
-  'sk_I5rptCczu1YXNHOCvlWAwzGYyzIvcb4IVGVgWJxaFQOIWFePOcFFQUKOLfkK3g1d';
+const GATEWAY_SECRET = process.env['GATEWAY_SECRET'] ?? '';
 const CLIENT_SECRET = process.env['CLIENT_SECRET'] ?? '';
 const dev = process.env['DEV'] === 'true';
 const IS_DEV_ENV = process.env['ENV'] === 'dev';
@@ -259,6 +257,7 @@ function parseBody(raw: unknown, contentType = ''): unknown {
 
 const app = express();
 
+app.set('trust proxy', true);
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
