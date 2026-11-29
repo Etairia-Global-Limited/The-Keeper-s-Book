@@ -45,6 +45,8 @@
     "@angular/build": "^21.0.4",
     "@angular/cli": "^21.0.4",
     "@angular/compiler-cli": "^21.0.0",
+    "@cloudflare/containers": "^0.3.7",
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.1",
@@ -54,6 +56,15 @@
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.12",
     "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "wrangler": "^4.169.1"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
+    "lmdb@3.5.1": true,
+    "msgpackr-extract@3.0.4": true,
+    "workerd@1.20261127.1": true
   }
 }

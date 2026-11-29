@@ -1,0 +1,19 @@
+{
+  "name": "the-keeper-s-book",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-11-01",
+
+  // If the schema differs, copy the containers block from:
+  // npm create cloudflare@latest -- --template=cloudflare/templates/containers-template
+  "containers": [
+    {
+      "class_name": "AppContainer",
+      "image": "./Dockerfile",
+      "max_instances": 2
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "APP_CONTAINER", "class_name": "AppContainer" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AppContainer"] }]
+}
