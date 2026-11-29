@@ -11,17 +11,15 @@ FROM node:22-slim
 WORKDIR /app
 ENV NODE_ENV=production PORT=4000 RUN_SERVER=true RSA_KEY_DIR=/app/keys
 
-# Generate keys once at image build, before app code, so this layer stays cached across code changes
-COPY generate-keys.js ./generate-keys.js
+COPY generate-key.js ./generate-key.js
 RUN mkdir -p /app/keys \
- && node generate-keys.js /app/keys \
+ && node generate-key.js /app/keys \
  && chown -R node:node /app/keys \
  && chmod 700 /app/keys \
- && rm generate-keys.js
+ && rm generate-key.js
 
 COPY package*.json ./
 RUN npm ci --omit=dev
-# Replace nexus-portal with the folder name under dist/
 COPY --from=build /app/dist ./dist
 
 USER node
